@@ -3,6 +3,10 @@ from typing import Optional, List
 
 from sqlmodel import SQLModel, Field, Relationship
 
+class ProjectCreate(SQLModel):
+    name: str
+    prefix: str
+    description: Optional[str] = None
 
 class Project(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
