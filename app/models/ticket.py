@@ -5,6 +5,7 @@ from sqlmodel import SQLModel, Field, Relationship
 
 from .enums import Priority, Status
 from .project import Project
+from .worklog import WorkLog
 
 
 class TicketCreate(SQLModel):
@@ -39,7 +40,21 @@ class Ticket(SQLModel, table=True):
 
     category: Optional[str] = None
 
-    Worklogs: List["WorkLog"] = Relationship()
+    worklogs: List["WorkLog"] = Relationship()
     
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class TicketWithWorklogs(SQLModel):
+    id: Optional[int]
+    project_id: int
+    ticket_number: int
+    title: str
+    description: Optional[str] = None
+    priority: Priority
+    status: Status
+    category: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+    worklogs: List[WorkLog] = Field(default_factory=list)

@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from sqlmodel import Session
 
 from app.database import engine
-from app.models.ticket import Ticket, TicketCreate, TicketUpdate
+from app.models.ticket import Ticket, TicketCreate, TicketUpdate, TicketWithWorklogs
 from app.services import tickets as ticket_service
 
 router = APIRouter(
@@ -17,7 +17,7 @@ def get_tickets(project_id: int | None = None):
         return ticket_service.get_tickets(session, project_id)
 
 
-@router.get("/{ticket_id}", response_model=Ticket)
+@router.get("/{ticket_id}", response_model=TicketWithWorklogs)
 def get_ticket(ticket_id: int):
     with Session(engine) as session:
         ticket = ticket_service.get_ticket(session, ticket_id)
@@ -25,7 +25,10 @@ def get_ticket(ticket_id: int):
         if not ticket:
             raise HTTPException(status_code=404, detail="Ticket not found")
 
-        return ticket
+        return TicketWithWorklogs(
+            **ticket.model_dump(),
+            worklogs=ticket.worklogs,
+        )
 
 
 @router.post("/", response_model=Ticket, status_code=201)

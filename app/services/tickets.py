@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy.orm import selectinload
 from sqlmodel import Session, func, select
 
 from app.models.project import Project
@@ -16,7 +17,12 @@ def get_tickets(session: Session, project_id: int | None = None) -> list[Ticket]
 
 
 def get_ticket(session: Session, ticket_id: int) -> Ticket | None:
-    return session.get(Ticket, ticket_id)
+    statement = (
+        select(Ticket)
+        .where(Ticket.id == ticket_id)
+        .options(selectinload(Ticket.worklogs))
+    )
+    return session.exec(statement).first()
 
 
 def project_exists(session: Session, project_id: int) -> bool:
