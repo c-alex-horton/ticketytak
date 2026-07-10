@@ -8,6 +8,12 @@ class ProjectCreate(SQLModel):
     prefix: str
     description: Optional[str] = None
 
+
+class ProjectUpdate(SQLModel):
+    name: Optional[str] = None
+    prefix: Optional[str] = None
+    description: Optional[str] = None
+
 class Project(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     name: str
