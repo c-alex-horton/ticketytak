@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Create ticket{% endblock %}
+
+{% block content %}
+
+<a class="back-link" href="/tickets">← Back to tickets</a>
+
+<div class="page-heading">
+    <div>
+        <h2>Create a new ticket</h2>
+        <p>Capture the work, choose where it belongs, and set its starting state.</p>
+    </div>
+</div>
+
+{% if error %}
+<p class="form-error" role="alert">{{ error }}</p>
+{% endif %}
+
+<form class="create-form" action="/tickets/new" method="post">
+    <section class="form-section">
+        <h3>Ticket details</h3>
+        <div class="form-grid">
+            <label class="full-width" for="title">
+                Title
+                <input id="title" name="title" type="text" value="{{ form_data.title or '' }}" required autofocus placeholder="Short summary of the work">
+            </label>
+
+            <label for="project_id">
+                Project
+                <select id="project_id" name="project_id" required>
+                    <option value="" disabled {% if not form_data.project_id %}selected{% endif %}>Select a project</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}" {% if form_data.project_id == project.id|string %}selected{% endif %}>{{ project.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label for="category">
+                Category
+                <input id="category" name="category" type="text" value="{{ form_data.category or '' }}" placeholder="Bug, feature, maintenance…">
+            </label>
+
+            <label for="priority">
+                Priority
+                <select id="priority" name="priority" required>
+                    {% for priority in priorities %}
+                    <option value="{{ priority.name }}" {% if form_data.priority == priority.name or (not form_data.priority and priority.name == 'medium') %}selected{% endif %}>{{ priority.value }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label for="status">
+                Status
+                <select id="status" name="status" required>
+                    {% for status in statuses %}
+                    <option value="{{ status.name }}" {% if form_data.status == status.name or (not form_data.status and status.name == 'open') %}selected{% endif %}>{{ status.value }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <label for="description">
+            Description
+            <textarea id="description" name="description" rows="7" placeholder="Add context, requirements, or acceptance criteria">{{ form_data.description or '' }}</textarea>
+        </label>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" {% if not projects %}disabled{% endif %}>Create ticket</button>
+        <a href="/tickets">Cancel</a>
+    </div>
+
+    {% if not projects %}
+    <p class="form-help">Create a project before adding a ticket.</p>
+    {% endif %}
+</form>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}
+Projects
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h2>Projects</h2>
+    <a class="button-link" href="/projects/new">New project</a>
+</div>
+
+<div class="project-list">
+    {% for project in projects %}
+    <a class="project-card" href="/projects/{{ project.id }}">
+        <section>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.prefix }}</p>
+            <p>{{ project.description or "No description provided." }}</p>
+            <small>{{ project.tickets | length }} ticket{{ "s" if project.tickets | length != 1 }}</small>
+        </section>
+    </a>
+    {% else %}
+    <p>No projects yet.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -4,11 +4,16 @@ from sqlalchemy.orm import selectinload
 from sqlmodel import Session, func, select
 
 from app.models.project import Project
+from app.models.enums import Status
 from app.models.ticket import Ticket, TicketCreate, TicketUpdate
 
 
 def get_tickets(session: Session, project_id: int | None = None) -> list[Ticket]:
-    statement = select(Ticket)
+    statement = (
+        select(Ticket)
+        .where(Ticket.status != Status.archived)
+        .options(selectinload(Ticket.project))
+    )
 
     if project_id is not None:
         statement = statement.where(Ticket.project_id == project_id)
@@ -20,7 +25,10 @@ def get_ticket(session: Session, ticket_id: int) -> Ticket | None:
     statement = (
         select(Ticket)
         .where(Ticket.id == ticket_id)
-        .options(selectinload(Ticket.worklogs))
+        .options(
+            selectinload(Ticket.project),
+            selectinload(Ticket.worklogs),
+        )
     )
     return session.exec(statement).first()
 

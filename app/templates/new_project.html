@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Create project{% endblock %}
+
+{% block content %}
+
+<a class="back-link" href="/projects">← Back to projects</a>
+
+<div class="page-heading">
+    <div>
+        <h2>Create a new project</h2>
+        <p>Set up a home for related tickets and give it a recognizable prefix.</p>
+    </div>
+</div>
+
+{% if error %}
+<p class="form-error" role="alert">{{ error }}</p>
+{% endif %}
+
+<form class="create-form" action="/projects/new" method="post">
+    <section class="form-section">
+        <h3>Project details</h3>
+        <div class="form-grid">
+            <label for="name">
+                Project name
+                <input id="name" name="name" type="text" value="{{ form_data.name or '' }}" required autofocus placeholder="Website redesign">
+            </label>
+
+            <label for="prefix">
+                Ticket prefix
+                <input id="prefix" name="prefix" type="text" value="{{ form_data.prefix or '' }}" required maxlength="10" autocapitalize="characters" placeholder="WEB">
+            </label>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <label for="description">
+            Description
+            <textarea id="description" name="description" rows="7" placeholder="What is this project for?">{{ form_data.description or '' }}</textarea>
+        </label>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit">Create project</button>
+        <a href="/projects">Cancel</a>
+    </div>
+</form>
+
+{% endblock %}

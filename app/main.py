@@ -11,6 +11,7 @@ from app.api.ticket import router as ticket_router
 from app.api.worklog import router as worklog_router
 from app.web.dashboard import router as dashboard_router
 from app.web.project import router as web_project_router
+from app.web.ticket import router as web_ticket_router
 
 
 @asynccontextmanager
@@ -28,6 +29,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(dashboard_router)
 app.include_router(web_project_router)
+app.include_router(web_ticket_router)
 
 app.include_router(api_project_router)
 app.include_router(ticket_router)

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}
+Ticket {{ ticket.project.prefix }}-{{ ticket.ticket_number }} · {{ ticket.title }}
+{% endblock %}
+
+{% block content %}
+
+<a class="back-link" href="/projects/{{ ticket.project_id }}">← Back to project</a>
+
+<h2>{{ ticket.project.prefix }}-{{ ticket.ticket_number }} · {{ ticket.title }}</h2>
+
+<form
+    id="ticket-update-form"
+    class="ticket-update-form"
+    action="/tickets/{{ ticket.id }}"
+    method="post"
+>
+    <div class="ticket-details">
+        <label>
+            Status
+            <select name="status">
+                {% for status in statuses %}
+                <option value="{{ status.name }}" {% if ticket.status == status %}selected{% endif %}>
+                    {{ status.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Priority
+            <select name="priority">
+                {% for priority in priorities %}
+                <option value="{{ priority.name }}" {% if ticket.priority == priority %}selected{% endif %}>
+                    {{ priority.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <div>
+            <span class="field-label">Category</span>
+            <span>{{ ticket.category or "-" }}</span>
+        </div>
+        <div>
+            <span class="field-label">Created</span>
+            <span>{{ ticket.created_at.strftime("%b %-d, %Y") }}</span>
+        </div>
+    </div>
+    <button id="update-ticket-button" type="submit" disabled>Update ticket</button>
+</form>
+
+<section>
+    <h3>Description</h3>
+    <p>{{ ticket.description or "No description provided." }}</p>
+</section>
+
+<h3>Work logs</h3>
+
+<form class="worklog-form" action="/tickets/{{ ticket.id }}/worklogs" method="post">
+    <label for="worklog-text">Add a work log</label>
+    <textarea
+        id="worklog-text"
+        name="text"
+        rows="4"
+        required
+        placeholder="What did you work on?"
+    ></textarea>
+    <button type="submit">Add work log</button>
+</form>
+
+{% for worklog in ticket.worklogs %}
+<section class="worklog">
+    <p>{{ worklog.text }}</p>
+    <small>{{ worklog.created_at.strftime("%b %-d, %Y at %-I:%M %p") }}</small>
+</section>
+{% else %}
+<p>No work logs yet.</p>
+{% endfor %}
+
+<script>
+    const updateForm = document.getElementById("ticket-update-form");
+    const updateButton = document.getElementById("update-ticket-button");
+    const fields = updateForm.querySelectorAll("select");
+
+    function updateButtonState() {
+        const hasChanges = Array.from(fields).some(
+            (field) => {
+                const defaultOption = Array.from(field.options).find(
+                    (option) => option.defaultSelected,
+                );
+                return field.value !== defaultOption.value;
+            },
+        );
+        updateButton.disabled = !hasChanges;
+    }
+
+    fields.forEach((field) => field.addEventListener("change", updateButtonState));
+
+    window.addEventListener("pageshow", () => {
+        updateForm.reset();
+        updateButtonState();
+    });
+</script>
+
+{% endblock %}

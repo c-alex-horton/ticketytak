@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<h2>Dashboard</h2>
+
+<p>Welcome to TicketyTak.</p>
+
+<h2>Latest tickets</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Ticket</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in latest_tickets %}
+        <tr>
+            <td><a href="/tickets/{{ ticket.id }}">{{ ticket.project.prefix }}-{{ ticket.ticket_number }} · {{ ticket.title }}</a></td>
+            <td>{{ ticket.status.name }}</td>
+            <td>{{ ticket.priority.name }}</td>
+            <td>{{ ticket.created_at.strftime("%b %-d, %Y") }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">No tickets yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>All projects</h2>
+
+<div class="project-list">
+    {% for project in projects %}
+    <a class="project-card" href="/projects/{{ project.id }}">
+        <section>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.tickets | length }} ticket{{ "s" if project.tickets | length != 1 }}</p>
+        </section>
+    </a>
+    {% else %}
+    <p>No projects yet.</p>
+    {% endfor %}
+</div>
+
+
+{% endblock %}

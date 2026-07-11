@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ project.name }}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h2>{{ project.name }}</h2>
+    <a class="button-link" href="/tickets/new?project_id={{ project.id }}">New ticket</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Category</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for ticket in tickets %}
+        <tr>
+            <td><a href="/tickets/{{ ticket.id }}">{{ project.prefix }}-{{ ticket.ticket_number }} · {{ ticket.title }}</a></td>
+            <td>{{ ticket.status }}</td>
+            <td>{{ ticket.priority }}</td>
+            <td>{{ ticket.category or "-" }}</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="4">No tickets yet.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
