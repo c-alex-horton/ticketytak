@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}
+Archived tickets
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h2>Archived tickets</h2>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Ticket</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Category</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td><a href="/tickets/{{ ticket.id }}">{{ ticket.project.prefix }}-{{ ticket.ticket_number }} · {{ ticket.title }}</a></td>
+            <td>{{ ticket.status.name }}</td>
+            <td>{{ ticket.priority.name }}</td>
+            <td>{{ ticket.category or "-" }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">No archived tickets.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="subtle-page-link">
+    <a href="/tickets">Back to active tickets</a>
+</div>
+
+{% endblock %}

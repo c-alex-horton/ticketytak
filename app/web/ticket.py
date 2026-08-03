@@ -56,6 +56,20 @@ def new_ticket(
     )
 
 
+@router.get("/archived")
+def get_archived_tickets(
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    tickets = ticket_service.get_archived_tickets(session)
+
+    return templates.TemplateResponse(
+        request,
+        "archived_tickets.html",
+        {"tickets": tickets},
+    )
+
+
 @router.post("/new")
 async def create_ticket(
     request: Request,

@@ -21,6 +21,15 @@ def get_tickets(session: Session, project_id: int | None = None) -> list[Ticket]
     return session.exec(statement).all()
 
 
+def get_archived_tickets(session: Session) -> list[Ticket]:
+    statement = (
+        select(Ticket)
+        .where(Ticket.status == Status.archived)
+        .options(selectinload(Ticket.project))
+    )
+    return session.exec(statement).all()
+
+
 def get_ticket(session: Session, ticket_id: int) -> Ticket | None:
     statement = (
         select(Ticket)
