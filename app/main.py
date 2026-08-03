@@ -25,6 +25,11 @@ templates = Jinja2Templates(directory="app/templates")
 
 app = FastAPI(lifespan=lifespan)
 
+
+@app.get("/health", include_in_schema=False)
+def health():
+    return {"status": "ok"}
+
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(dashboard_router)

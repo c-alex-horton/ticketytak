@@ -1,14 +1,19 @@
+import os
+
 from sqlmodel import SQLModel, Session, create_engine
 
 from app.models.project import Project
 from app.models.ticket import Ticket
 from app.models.worklog import WorkLog
 
-DATABASE_URL = "sqlite:///data/tickets.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///data/tickets.db")
+
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 engine = create_engine(
     DATABASE_URL,
-    echo=True,
+    echo=os.getenv("SQL_ECHO", "false").lower() == "true",
+    connect_args=connect_args,
 )
 
 

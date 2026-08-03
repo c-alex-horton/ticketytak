@@ -1,0 +1,15 @@
+services:
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/tickets.db
+      SQL_ECHO: "false"
+    volumes:
+      - ticketytak-data:/app/data
+
+volumes:
+  ticketytak-data:
